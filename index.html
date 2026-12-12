@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DK FITNESS GYM — Member Lookup App</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #131a26;
+      --surface-2: #1b2434;
+      --border: #28354c;
+      --text: #f3f6fb;
+      --muted: #94a3b8;
+      --accent: #f97316;
+      --accent-hover: #ea580c;
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.14);
+      --yellow: #eab308;
+      --yellow-bg: rgba(234, 179, 8, 0.15);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 48px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #161f30 0%, #0f1520 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), #fb923c);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 18px;
+      color: #0b0f17;
+      box-shadow: 0 6px 20px rgba(249, 115, 22, 0.35);
+    }
+
+    .brand h1 {
+      font-size: 20px;
+      letter-spacing: 0.6px;
+      font-weight: 800;
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 15px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #233046;
+    }
+
+    .btn-green {
+      background: var(--green-bg);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    .btn-green:hover {
+      background: rgba(34, 197, 94, 0.24);
+    }
+
+    .btn-wa {
+      background: rgba(37, 211, 102, 0.15);
+      color: #4ade80;
+      border: 1px solid rgba(37, 211, 102, 0.35);
+    }
+
+    .btn-wa:hover {
+      background: rgba(37, 211, 102, 0.26);
+    }
+
+    .btn-danger {
+      background: var(--red-bg);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 22px auto 0;
+      padding: 0 20px;
+    }
+
+    .lookup-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 22px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+    }
+
+    .lookup-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 17px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.2);
+    }
+
+    .spotlight {
+      margin-top: 18px;
+      background: linear-gradient(145deg, #1a2333, #131a26);
+      border: 1.5px solid #334361;
+      border-radius: 16px;
+      padding: 18px;
+      display: none;
+    }
+
+    .spotlight.active {
+      display: block;
+    }
+
+    .spotlight-top {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .spotlight-photo {
+      width: 96px;
+      height: 96px;
+      border-radius: 18px;
+      object-fit: cover;
+      border: 2.5px solid var(--accent);
+      background: var(--bg);
+      flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .spotlight-photo-placeholder {
+      width: 96px;
+      height: 96px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #243249, #182232);
+      border: 2.5px solid var(--accent);
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .spotlight-meta {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .spotlight-name-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .spotlight-name {
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .spotlight-sub {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .spotlight-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .info-box {
+      background: var(--bg);
+      padding: 11px 13px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .info-box span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .info-box strong {
+      font-size: 15px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .stat-card span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .stat-card h2 {
+      font-size: 25px;
+      margin-top: 4px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .tab {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+    }
+
+    .tab.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 14px;
+    }
+
+    .member-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .member-card.expired-border {
+      border-color: rgba(239, 68, 68, 0.55);
+    }
+
+    .member-card.expiring-border {
+      border-color: rgba(234, 179, 8, 0.55);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .member-identity {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 58px;
+      height: 58px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      flex-shrink: 0;
+    }
+
+    .avatar-placeholder {
+      width: 58px;
+      height: 58px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #243249, #182232);
+      border: 1.5px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .member-id {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent);
+      background: rgba(249, 115, 22, 0.14);
+      padding: 4px 9px;
+      border-radius: 8px;
+      display: inline-block;
+      margin-bottom: 4px;
+    }
+
+    .member-name {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .member-phone {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-active {
+      background: var(--green-bg);
+      color: #4ade80;
+    }
+
+    .badge-expiring {
+      background: var(--yellow-bg);
+      color: #facc15;
+    }
+
+    .badge-expired {
+      background: var(--red-bg);
+      color: #f87171;
+    }
+
+    .dates-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: var(--bg);
+      padding: 11px;
+      border-radius: 12px;
+      font-size: 12px;
+    }
+
+    .dates-row span {
+      color: var(--muted);
+      display: block;
+    }
+
+    .dates-row strong {
+      font-size: 13px;
+      margin-top: 2px;
+      display: block;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-actions button {
+      flex: 1;
+      justify-content: center;
+      padding: 9px 10px;
+      font-size: 12px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .modal-backdrop.open {
+      display: flex !important;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 450px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 22px;
+    }
+
+    .modal h3 {
+      font-size: 18px;
+      margin-bottom: 14px;
+    }
+
+    .photo-picker {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .photo-preview-box {
+      width: 72px;
+      height: 72px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .photo-preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .photo-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+    }
+
+    .photo-hint {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .form-group {
+      margin-bottom: 13px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">DK</div>
+        <div>
+          <h1>DK FITNESS GYM</h1>
+          <p>Member ID Lookup — Photo & Full Details</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="addMemberBtn" class="btn-primary">+ Add New Member</button>
+        <button type="button" id="exportCsvBtn" class="btn-secondary">Export CSV</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="lookup-card">
+      <label class="lookup-label" for="searchInput">Member ID Dalte Hi Photo, Naam Aur Saari Details Aayengi</label>
+      <div class="search-row">
+        <input
+          id="searchInput"
+          class="search-input"
+          type="text"
+          placeholder="Member ID likhein (jaise DK101, DK102) ya naam..."
+        />
+        <button type="button" id="clearSearchBtn" class="btn-secondary">Clear</button>
+      </div>
+      <div id="spotlight" class="spotlight"></div>
+    </section>
+
+    <section class="stats" id="statsRow"></section>
+
+    <div class="tabs" id="filterTabs">
+      <button type="button" class="tab active" data-filter="all">All Members</button>
+      <button type="button" class="tab" data-filter="active">Active</button>
+      <button type="button" class="tab" data-filter="expiring">Expiring Soon (≤5 Days)</button>
+      <button type="button" class="tab" data-filter="expired">Expired</button>
+    </div>
+
+    <section class="grid" id="membersGrid"></section>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <h3 id="modalTitle">Add New Member</h3>
+      <form id="memberForm">
+        <div class="form-group">
+          <label>Member Photo (Camera ya Gallery)</label>
+          <div class="photo-picker">
+            <div class="photo-preview-box" id="photoPreviewBox">DK</div>
+            <div class="photo-controls">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" id="cameraBtn" class="btn-secondary" style="padding:7px 11px;font-size:12px;">📷 Camera</button>
+                <button type="button" id="galleryBtn" class="btn-secondary" style="padding:7px 11px;font-size:12px;">🖼️ Gallery</button>
+                <button type="button" id="removePhotoBtn" class="btn-danger" style="padding:7px 10px;font-size:12px;">Remove</button>
+              </div>
+              <input id="mPhotoCamera" type="file" accept="image/*" capture="environment" style="display:none;" />
+              <input id="mPhotoGallery" type="file" accept="image/*" style="display:none;" />
+              <span class="photo-hint">ID search karte hi yahi photo aur details screen par dikhengi.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="mId">Member ID</label>
+            <input id="mId" type="text" required placeholder="e.g. DK106" />
+          </div>
+          <div class="form-group">
+            <label for="mFees">Fees Paid (₹)</label>
+            <input id="mFees" type="number" min="0" placeholder="e.g. 1000" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="mName">Full Name</label>
+          <input id="mName" type="text" required placeholder="Member ka poora naam" />
+        </div>
+
+        <div class="form-group">
+          <label for="mPhone">Phone / WhatsApp Number (91 ke saath)</label>
+          <input id="mPhone" type="text" required placeholder="919876543210" />
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="mPlan">Membership Plan</label>
+            <select id="mPlan">
+              <option value="1">1 Month Plan</option>
+              <option value="3">3 Months Plan</option>
+              <option value="6">6 Months Plan</option>
+              <option value="12">12 Months Plan</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="mBatch">Shift / Batch</label>
+            <select id="mBatch">
+              <option value="Morning">Morning</option>
+              <option value="Evening">Evening</option>
+              <option value="Full Day">Full Day</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="mJoin">Join / Start Date</label>
+            <input id="mJoin" type="date" required />
+          </div>
+          <div class="form-group">
+            <label for="mExpiry">Expiry Date</label>
+            <input id="mExpiry" type="date" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="mAddress">Address / Note (Optional)</label>
+          <input id="mAddress" type="text" placeholder="Gaon / Mohalla / Goal (Weight Gain/Loss)" />
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="cancelModalBtn" class="btn-secondary">Cancel</button>
+          <button type="submit" class="btn-primary">Save Member</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "dk_fitness_gym_members_v2";
+      let currentFilter = "all";
+      let editingId = null;
+      let currentPhotoData = "";
+
+      function getInitials(name) {
+        if (!name) return "DK";
+        const parts = name.trim().split(/\s+/);
+        return parts.slice(0, 2).map(p => p[0].toUpperCase()).join("") || "DK";
+      }
+
+      function createSampleAvatar(initials, bg1, bg2) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${bg1}"/>
+              <stop offset="100%" stop-color="${bg2}"/>
+            </linearGradient>
+          </defs>
+          <rect width="240" height="240" rx="36" fill="url(#g)"/>
+          <circle cx="120" cy="88" r="38" fill="rgba(255,255,255,0.22)"/>
+          <path d="M56 204c8-38 36-56 64-56s56 18 64 56" fill="rgba(255,255,255,0.22)"/>
+          <text x="120" y="132" text-anchor="middle" font-family="Arial,sans-serif" font-size="56" font-weight="bold" fill="#ffffff">${initials}</text>
+        </svg>`;
+        return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+      }
+
+      function renderAvatarHTML(member, isSpotlight = false) {
+        if (member.photo) {
+          return `<img class="${isSpotlight ? "spotlight-photo" : "avatar"}" src="${member.photo}" alt="${member.name}" />`;
+        }
+        return `<div class="${isSpotlight ? "spotlight-photo-placeholder" : "avatar-placeholder"}">${getInitials(member.name)}</div>`;
+      }
+
+      function updatePhotoPreview() {
+        const box = document.getElementById("photoPreviewBox");
+        const nameVal = document.getElementById("mName").value;
+        if (currentPhotoData) {
+          box.innerHTML = `<img src="${currentPhotoData}" alt="Preview" />`;
+        } else {
+          box.innerHTML = getInitials(nameVal);
+        }
+      }
+
+      function removePhoto() {
+        currentPhotoData = "";
+        document.getElementById("mPhotoCamera").value = "";
+        document.getElementById("mPhotoGallery").value = "";
+        updatePhotoPreview();
+      }
+
+      function handlePhotoChange(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const img = new Image();
+          img.onload = function () {
+            const maxSize = 260;
+            let width = img.width;
+            let height = img.height;
+            if (width > height) {
+              if (width > maxSize) {
+                height = Math.round((height * maxSize) / width)
